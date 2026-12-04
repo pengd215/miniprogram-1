@@ -132,28 +132,14 @@ page {
 }
 
 .search-button {
-  display: flex;
   width: 124rpx;
   height: 86rpx;
   flex: 0 0 124rpx;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  color: #ffffff;
-  font-size: 25rpx;
-  font-weight: 600;
-  line-height: 1;
-  background: #2f6e49;
-  border-radius: 8rpx;
   margin-left: 12rpx;
 }
 
 .search-button[disabled] {
   opacity: 0.72;
-}
-
-.search-button::after {
-  border: 0;
 }
 
 .search-hint {
@@ -371,22 +357,15 @@ page {
   background: #f5f6f5;
 }
 
-.add-cart-button {
+.result-actions {
   display: flex;
-  height: 58rpx;
-  margin: 16rpx 0 0;
-  padding: 0;
   align-items: center;
-  justify-content: center;
-  color: #286644;
-  font-size: 21rpx;
-  line-height: 1;
-  background: #f0f5f1;
-  border-radius: 6rpx;
+  gap: 14rpx;
+  margin-top: 16rpx;
 }
 
-.add-cart-button::after {
-  border: 0;
+.result-add-button {
+  flex: 1;
 }
 
 .state-panel {

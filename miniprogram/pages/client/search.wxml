@@ -23,7 +23,7 @@
       />
       <button wx:if="{{keyword}}" class="clear-button" aria-label="清空关键词" bindtap="clearKeyword">×</button>
     </view>
-    <button class="search-button" loading="{{isLoading}}" disabled="{{isLoading}}" bindtap="doSearch">搜索</button>
+    <button class="ui-btn ui-btn-primary search-button" hover-class="ui-btn-primary-hover" loading="{{isLoading}}" disabled="{{isLoading}}" bindtap="doSearch">搜索</button>
   </view>
   <text class="search-hint">支持 OE 编号、KYB 编号及车型模糊查询</text>
 
@@ -77,7 +77,14 @@
           <text class="oe-more" wx:if="{{item.moreOeCount}}">+{{item.moreOeCount}}</text>
         </view>
       </view>
-      <button class="add-cart-button" catchtap="addToCart" data-id="{{item._id}}">加入购物车</button>
+      <view class="result-actions">
+        <view class="ui-stepper ui-stepper-sm">
+          <button disabled="{{item.quantity <= 1}}" data-index="{{index}}" data-step="-1" catchtap="changeQuantity">−</button>
+          <text class="ui-stepper-value">{{item.quantity}}</text>
+          <button disabled="{{item.quantity >= 99}}" data-index="{{index}}" data-step="1" catchtap="changeQuantity">+</button>
+        </view>
+        <button class="ui-btn ui-btn-primary ui-btn-sm result-add-button" hover-class="ui-btn-primary-hover" catchtap="addToCart" data-index="{{index}}">加入购物车</button>
+      </view>
     </view>
   </view>
 

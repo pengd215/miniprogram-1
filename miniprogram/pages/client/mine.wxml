@@ -19,6 +19,6 @@
       <text class="row-value">{{userInfo.username || '—'}}</text>
     </view>
   </view>
-  <button class="logout-button" bindtap="logout">退出登录</button>
+  <button class="ui-btn ui-btn-ghost ui-btn-lg ui-btn-block logout-button" hover-class="logout-hover" bindtap="logout">退出登录</button>
   <client-tabbar active="mine" />
 </view>

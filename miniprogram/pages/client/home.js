@@ -1,5 +1,20 @@
 const clientCart = require('../../utils/clientCart')
 
+function shuffle(list) {
+  const items = list.slice()
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const temp = items[i]
+    items[i] = items[j]
+    items[j] = temp
+  }
+  return items
+}
+
+function hasImage(item) {
+  return Array.isArray(item.images) && item.images.some(image => typeof image === 'string' && image.trim())
+}
+
 Page({
   data: {
     products: [],
@@ -7,11 +22,21 @@ Page({
     hasMore: true,
     hasLoaded: false,
     loadError: false,
-    offset: 0
+    offset: 0,
+    quantityModalVisible: false,
+    quantityProduct: null,
+    quantityDraft: 1,
+    addingToCart: false
   },
 
   onLoad() {
     this.loadProducts(true)
+  },
+
+  onShow() {
+    if (this.data.hasLoaded && this.data.products.length > 1 && !this.data.isLoading) {
+      this.setData({ products: shuffle(this.data.products) })
+    }
   },
 
   onPullDownRefresh() {
@@ -37,8 +62,13 @@ Page({
     }).then(response => {
       const result = response && response.result
       if (!result || !result.success) throw new Error((result && result.message) || '商品加载失败')
-      const mappedItems = result.items.map(item => ({ ...item, coverImage: item.images[0] }))
-      const products = reset ? mappedItems : this.data.products.concat(mappedItems)
+      const mappedItems = result.items
+        .filter(hasImage)
+        .map(item => ({
+          ...item,
+          coverImage: item.images.find(image => typeof image === 'string' && image.trim())
+        }))
+      const products = reset ? shuffle(mappedItems) : this.data.products.concat(shuffle(mappedItems))
       this.setData({
         products,
         offset: result.nextOffset,
@@ -70,16 +100,48 @@ Page({
 
   addToCart(event) {
     const productId = event.currentTarget.dataset.id
-    if (!productId || this.addingProductId) return
-    this.addingProductId = productId
-    clientCart.addProduct(productId).then(result => {
+    const product = this.data.products.find(item => item._id === productId)
+    if (!product) return
+    this.setData({
+      quantityModalVisible: true,
+      quantityProduct: {
+        _id: product._id,
+        car_model: product.car_model,
+        price: product.price,
+        coverImage: product.coverImage
+      },
+      quantityDraft: 1
+    })
+  },
+
+  closeQuantityModal() {
+    if (this.data.addingToCart) return
+    this.setData({ quantityModalVisible: false })
+  },
+
+  changeQuantityDraft(event) {
+    const step = Number(event.currentTarget.dataset.step)
+    const next = Math.min(Math.max(this.data.quantityDraft + step, 1), 99)
+    this.setData({ quantityDraft: next })
+  },
+
+  confirmAddToCart() {
+    const product = this.data.quantityProduct
+    if (!product || this.data.addingToCart) return
+    this.setData({ addingToCart: true })
+    clientCart.addProduct(product._id, this.data.quantityDraft).then(result => {
       const tabbar = this.selectComponent('#client-tabbar')
       if (tabbar) tabbar.setCartCount(result.count)
+      this.setData({ quantityModalVisible: false })
       wx.showToast({ title: '已加入购物车', icon: 'success' })
     }).catch(error => {
       wx.showToast({ title: error.message || '加购失败', icon: 'none' })
-    }).finally(() => { this.addingProductId = '' })
+    }).finally(() => {
+      this.setData({ addingToCart: false })
+    })
   },
+
+  noop() {},
 
   onImageError(event) {
     const index = Number(event.currentTarget.dataset.index)

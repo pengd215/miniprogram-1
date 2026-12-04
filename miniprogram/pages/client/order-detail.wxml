@@ -19,6 +19,6 @@
     <view class="section-title">联系信息</view>
     <view class="order-card contact-card"><text>{{order.contact.name}}</text><text>{{order.contact.phone}}</text><text wx:if="{{order.remark}}">备注：{{order.remark}}</text></view>
     <view class="inventory-note">订单意向不代表库存锁定或订单自动成立，库存、最终报价和定金安排以业务员确认为准。</view>
-    <view class="action-row"><button bindtap="goOrders">我的订单</button><button bindtap="goHome">返回首页</button></view>
+    <view class="action-row"><button class="ui-btn ui-btn-secondary ui-btn-md" hover-class="ui-btn-secondary-hover" bindtap="goOrders">我的订单</button><button class="ui-btn ui-btn-primary ui-btn-md" hover-class="ui-btn-primary-hover" bindtap="goHome">返回首页</button></view>
   </block>
 </view>

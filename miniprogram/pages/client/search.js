@@ -47,7 +47,8 @@ Page({
           oeList,
           visibleOeList: oeList.slice(0, 3),
           moreOeCount: Math.max(oeList.length - 3, 0),
-          coverImage: images[0] || '/images/default-product.png'
+          coverImage: images[0] || '/images/default-product.png',
+          quantity: 1
         }
       })
       this.setData({ results: list })
@@ -66,13 +67,24 @@ Page({
     wx.navigateTo({ url: `/pages/client/detail?id=${encodeURIComponent(productId)}` })
   },
 
+  changeQuantity(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    const step = Number(event.currentTarget.dataset.step)
+    const item = this.data.results[index]
+    if (!item) return
+    const next = Math.min(Math.max(Number(item.quantity || 1) + step, 1), 99)
+    this.setData({ [`results[${index}].quantity`]: next })
+  },
+
   addToCart(event) {
-    const productId = event.currentTarget.dataset.id
-    if (!productId || this.addingProductId) return
-    this.addingProductId = productId
-    clientCart.addProduct(productId).then(result => {
+    const index = Number(event.currentTarget.dataset.index)
+    const item = this.data.results[index]
+    if (!item || this.addingProductId) return
+    this.addingProductId = item._id
+    clientCart.addProduct(item._id, item.quantity || 1).then(result => {
       const tabbar = this.selectComponent('#client-tabbar')
       if (tabbar) tabbar.setCartCount(result.count)
+      this.setData({ [`results[${index}].quantity`]: 1 })
       wx.showToast({ title: '已加入购物车', icon: 'success' })
     }).catch(error => {
       wx.showToast({ title: error.message || '加购失败', icon: 'none' })

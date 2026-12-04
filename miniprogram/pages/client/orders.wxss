@@ -13,5 +13,4 @@ page { min-height: 100%; background: #f3f5f3; }
 .order-bottom text:last-child { color: #89928c; font-size: 18rpx; }
 .orders-state { display: flex; min-height: 60vh; flex-direction: column; align-items: center; justify-content: center; color: #7c867f; font-size: 23rpx; }
 .empty-mark { width: 62rpx; height: 62rpx; margin-bottom: 20rpx; border: 2rpx solid #b9c4bc; border-radius: 50%; }
-.retry-button { margin-top: 20rpx; color: #286644; font-size: 22rpx; background: #fff; border: 1rpx solid #cbd8ce; border-radius: 6rpx; }
-.retry-button::after { border: 0; }
+.retry-button { margin-top: 20rpx; }

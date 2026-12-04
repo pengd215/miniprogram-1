@@ -230,6 +230,40 @@ exports.main = async function (event) {
       return { success: true, count: rows.data.filter(item => !item.order_id).length, quantity: Math.min(quantity, MAX_QUANTITY) }
     }
 
+    if (action === 'removeMany' || action === 'selectMany') {
+      if (action === 'selectMany' && typeof event.selected !== 'boolean') {
+        return { success: false, code: 400, message: '选中状态无效' }
+      }
+      const cartIds = Array.isArray(event.cartIds)
+        ? event.cartIds.map(id => String(id || '').trim()).filter(Boolean).slice(0, MAX_CART_ITEMS)
+        : []
+      if (action === 'removeMany' && !cartIds.length) {
+        return { success: false, code: 400, message: '请选择要删除的商品' }
+      }
+
+      let activeRows
+      try {
+        const rows = await ownedRows().limit(MAX_CART_ITEMS).get()
+        activeRows = rows.data.filter(row => !row.order_id)
+      } catch (error) {
+        if (error && error.errCode === -502005) return { success: true, count: 0 }
+        throw error
+      }
+
+      if (action === 'removeMany') {
+        const targets = activeRows.filter(row => cartIds.includes(row._id))
+        await Promise.all(targets.map(row => cart.doc(row._id).remove()))
+      } else {
+        // Unavailable rows are never part of cartIds, so they always end up deselected.
+        await Promise.all(activeRows.map(row => cart.doc(row._id).update({
+          data: { selected: event.selected && cartIds.includes(row._id), update_time: db.serverDate() }
+        })))
+      }
+
+      const remaining = await ownedRows().limit(MAX_CART_ITEMS).get()
+      return { success: true, count: remaining.data.filter(row => !row.order_id).length }
+    }
+
     const rowId = String(event.cartId || '').trim()
     if (!rowId || rowId.length > 128) return { success: false, code: 400, message: '购物车商品无效' }
     const rowRef = cart.doc(rowId)

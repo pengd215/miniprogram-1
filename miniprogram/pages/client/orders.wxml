@@ -1,7 +1,7 @@
 <view class="orders-page">
   <view class="orders-heading"><text class="page-title">我的订单</text><text class="page-note">提交后由业务员联系确认商品、库存和最终报价</text></view>
   <view wx:if="{{loading && !orders.length}}" class="orders-state">正在加载订单</view>
-  <view wx:elif="{{errorMessage && !orders.length}}" class="orders-state"><text>{{errorMessage}}</text><button class="retry-button" bindtap="retry">重试</button></view>
+  <view wx:elif="{{errorMessage && !orders.length}}" class="orders-state"><text>{{errorMessage}}</text><button class="ui-btn ui-btn-secondary ui-btn-sm retry-button" hover-class="ui-btn-secondary-hover" bindtap="retry">重试</button></view>
   <view wx:elif="{{!orders.length}}" class="orders-state"><view class="empty-mark"></view><text>还没有订单</text></view>
   <view wx:else class="orders-list">
     <view class="order-row" wx:for="{{orders}}" wx:key="_id" bindtap="openOrder" data-id="{{item._id}}">
