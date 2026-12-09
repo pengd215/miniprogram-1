@@ -10,13 +10,11 @@
     </view>
     <view class="divider"></view>
     <view class="action-group">
-      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
-        <view class="date-picker-box">
-          <text class="label">日期</text>
-          <text class="date-text {{selectedDate ? 'active' : 'placeholder'}}">{{selectedDate ? selectedDate : '不限'}}</text>
-          <text class="arrow">▼</text>
-        </view>
-      </picker>
+      <view class="date-picker-box" bindtap="onOpenDateFilter">
+        <text class="label">日期</text>
+        <text class="date-text {{startDate || endDate ? 'active' : 'placeholder'}}">{{dateRangeLabel}}</text>
+        <text class="arrow">▼</text>
+      </view>
       <button class="search-btn" bindtap="onSearch">查询</button>
     </view>
     <!-- Tab 切换区域 -->
@@ -123,6 +121,48 @@
     <view wx:else class="empty-state">
       <text class="empty-icon">📭</text>
       <text class="empty-text">暂无流水记录</text>
+    </view>
+  </view>
+
+  <!-- 时间范围筛选弹窗 -->
+  <view class="export-mask" wx:if="{{showDateModal}}" bindtap="onCloseDateFilter">
+    <view class="export-modal date-filter-modal" catchtap="noop">
+      <view class="export-title">选择时间范围</view>
+
+      <view class="range-presets">
+        <view class="range-chip {{draftPreset === 'all' ? 'active' : ''}}" data-preset="all" bindtap="onFilterPreset">全部</view>
+        <view class="range-chip {{draftPreset === 'today' ? 'active' : ''}}" data-preset="today" bindtap="onFilterPreset">今天</view>
+        <view class="range-chip {{draftPreset === 'week' ? 'active' : ''}}" data-preset="week" bindtap="onFilterPreset">近7天</view>
+        <view class="range-chip {{draftPreset === 'month' ? 'active' : ''}}" data-preset="month" bindtap="onFilterPreset">本月</view>
+        <view class="range-chip {{draftPreset === 'custom' ? 'active' : ''}}" data-preset="custom" bindtap="onFilterPreset">自定义</view>
+      </view>
+
+      <view class="export-row">
+        <text class="export-label">开始日期</text>
+        <picker mode="date" value="{{draftStartDate}}" end="{{todayDate}}" bindchange="onFilterStartChange">
+          <view class="export-date-box">
+            <text class="{{draftStartDate ? 'active' : 'placeholder'}}">{{draftStartDate || '不限'}}</text>
+            <text class="arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="export-row">
+        <text class="export-label">结束日期</text>
+        <picker mode="date" value="{{draftEndDate}}" start="{{draftStartDate}}" end="{{todayDate}}" bindchange="onFilterEndChange">
+          <view class="export-date-box">
+            <text class="{{draftEndDate ? 'active' : 'placeholder'}}">{{draftEndDate || '不限'}}</text>
+            <text class="arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="export-tip">“全部”表示不限时间；近7天包含今天。</view>
+
+      <view class="export-btns">
+        <button class="export-cancel-btn" bindtap="onCloseDateFilter">取消</button>
+        <button class="export-confirm-btn" bindtap="onConfirmDateFilter">确定</button>
+      </view>
     </view>
   </view>
 

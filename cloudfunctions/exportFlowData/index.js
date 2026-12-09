@@ -8,6 +8,24 @@ const $ = db.command.aggregate;
 
 const BATCH_SIZE = 1000; // 每批查询条数（单次 get/聚合上限）
 const MAX_EXPORT = 2000; // 单次导出上限，防止数据过大导致云函数超时/超限
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 日期字符串按中国时区解析，避免 new Date('YYYY-MM-DD') 被当成 UTC 零点
+function parseChinaDay(value) {
+  const text = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const date = new Date(`${text}T00:00:00+08:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+// 返回 [start, end) 半开区间，endDate 当天完整包含
+function resolveTimeRange(startValue, endValue) {
+  const start = parseChinaDay(startValue);
+  if (!start) return null;
+  const endDay = parseChinaDay(endValue) || start;
+  if (endDay.getTime() < start.getTime()) return { invalid: true };
+  return { start, end: new Date(endDay.getTime() + DAY_MS) };
+}
 
 exports.main = async (event, context) => {
   const { startDate, endDate, type } = event;
@@ -20,13 +38,13 @@ exports.main = async (event, context) => {
     return { success: false, msg: '请选择导出的开始日期' };
   }
 
-  // 1. 时间范围：startDate 00:00 至 endDate 次日 00:00（endDate 缺省等于 startDate，即只导出当天）
-  const start = new Date(startDate);
-  const end = new Date(endDate || startDate);
-  end.setDate(end.getDate() + 1);
+  // 1. 时间范围：startDate 00:00 至 endDate 次日 00:00（endDate 缺省等于 startDate）
+  const range = resolveTimeRange(startDate, endDate || startDate);
+  if (!range) return { success: false, msg: '开始日期格式不正确' };
+  if (range.invalid) return { success: false, msg: '结束日期不能早于开始日期' };
 
   const conditions = [
-    { create_time: _.gte(start).and(_.lt(end)) }
+    { create_time: _.gte(range.start).and(_.lt(range.end)) }
   ];
   if (type && type !== 'all') {
     conditions.push({ type });
@@ -112,7 +130,7 @@ exports.main = async (event, context) => {
             timezone: 'Asia/Shanghai'
           })
         })
-        // H. 投影：只保留导出需要的字段
+        // H. 投影：只保留导出需要的字段（含方向和库存位置）
         .project({
           oe_no: 1,
           oe_key: 1,
@@ -121,6 +139,8 @@ exports.main = async (event, context) => {
           operator_name: 1,
           formatted_time: 1,
           car_model: '$product_info.car_model',
+          direction: '$product_info.direction',
+          location: '$product_info.location',
           price: '$product_info.price'
         })
         .end();

@@ -22,6 +22,7 @@ App({
     eventChannel: null, //初始化全局事件通道
     openid: '' ,// 初始化为空字符串
     cartCount: 0,
+    cartCountFetchedAt: 0,
     userInfo: null,
     sessionToken: '',
     sessionExpireAt: 0,
@@ -82,6 +83,7 @@ App({
   // 把用户信息统一裁剪后写入 globalData 与本地缓存。
   // 正常登录与免密恢复都走这里，消除两条路径字段不一致的问题。
   setUserInfo(userInfo) {
+    const previousId = this.globalData.userInfo && this.globalData.userInfo._id
     const normalized = {
       _id: userInfo._id,
       role: userInfo.role,
@@ -90,6 +92,10 @@ App({
       avatarUrl: userInfo.avatarUrl || ''
     }
     this.globalData.userInfo = normalized
+    if (previousId !== normalized._id) {
+      this.globalData.cartCount = 0
+      this.globalData.cartCountFetchedAt = 0
+    }
     wx.setStorageSync(USER_INFO_KEY, normalized)
     wx.setStorageSync('userRole', normalized.role)
     wx.setStorageSync('userName', normalized.name)
@@ -165,6 +171,8 @@ App({
       this.globalData.userInfo = null
       this.globalData.sessionToken = ''
       this.globalData.sessionExpireAt = 0
+      this.globalData.cartCount = 0
+      this.globalData.cartCountFetchedAt = 0
     })
   },
 

@@ -1,4 +1,9 @@
 const clientCart = require('../../utils/clientCart')
+const clientCache = require('../../utils/clientCache')
+const clientImage = require('../../utils/clientImage')
+
+const SHOWCASE_CACHE_KEY = 'showcase:v2'
+const SHOWCASE_CACHE_TTL = 10 * 60 * 1000
 
 function shuffle(list) {
   const items = list.slice()
@@ -30,6 +35,17 @@ Page({
   },
 
   onLoad() {
+    const cached = clientCache.get(SHOWCASE_CACHE_KEY)
+    if (cached && Array.isArray(cached.products) && cached.products.length) {
+      this.setData({
+        products: shuffle(cached.products),
+        offset: Number(cached.offset) || 0,
+        hasMore: cached.hasMore !== false,
+        hasLoaded: true
+      })
+      this.loadProducts(true, { keepProducts: true })
+      return
+    }
     this.loadProducts(true)
   },
 
@@ -40,20 +56,21 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadProducts(true).finally(() => wx.stopPullDownRefresh())
+    this.loadProducts(true, { keepProducts: this.data.products.length > 0 }).finally(() => wx.stopPullDownRefresh())
   },
 
   onReachBottom() {
     if (this.data.hasMore && !this.data.isLoading) this.loadProducts(false)
   },
 
-  loadProducts(reset) {
+  loadProducts(reset, options) {
     if (this.data.isLoading) return Promise.resolve()
+    const keepProducts = Boolean(options && options.keepProducts)
     const offset = reset ? 0 : this.data.offset
     this.setData({
       isLoading: true,
       loadError: false,
-      ...(reset ? { products: [], offset: 0, hasMore: true, hasLoaded: false } : {})
+      ...(reset && !keepProducts ? { products: [], offset: 0, hasMore: true, hasLoaded: false } : {})
     })
 
     return wx.cloud.callFunction({
@@ -64,10 +81,14 @@ Page({
       if (!result || !result.success) throw new Error((result && result.message) || '商品加载失败')
       const mappedItems = result.items
         .filter(hasImage)
-        .map(item => ({
-          ...item,
-          coverImage: item.images.find(image => typeof image === 'string' && image.trim())
-        }))
+        .map(item => {
+          const originalImage = item.images.find(image => typeof image === 'string' && image.trim())
+          return {
+            ...item,
+            originalImage,
+            coverImage: clientImage.forCard(originalImage)
+          }
+        })
       const products = reset ? shuffle(mappedItems) : this.data.products.concat(shuffle(mappedItems))
       this.setData({
         products,
@@ -76,16 +97,23 @@ Page({
         hasLoaded: true,
         loadError: false
       })
+      if (reset) {
+        clientCache.set(SHOWCASE_CACHE_KEY, {
+          products,
+          offset: result.nextOffset,
+          hasMore: result.hasMore
+        }, SHOWCASE_CACHE_TTL)
+      }
     }).catch(error => {
       console.error('[client/home] 加载商品失败:', error)
-      this.setData({ loadError: true, hasLoaded: true })
+      this.setData({ loadError: !this.data.products.length, hasLoaded: true })
     }).finally(() => {
       this.setData({ isLoading: false })
     })
   },
 
   retryLoad() {
-    this.loadProducts(true)
+    this.loadProducts(true, { keepProducts: this.data.products.length > 0 })
   },
 
   loadMore() {
@@ -145,7 +173,12 @@ Page({
 
   onImageError(event) {
     const index = Number(event.currentTarget.dataset.index)
-    if (!Number.isInteger(index) || !this.data.products[index]) return
+    const product = this.data.products[index]
+    if (!product) return
+    if (product.originalImage && product.coverImage !== product.originalImage) {
+      this.setData({ [`products[${index}].coverImage`]: product.originalImage })
+      return
+    }
     this.setData({ [`products[${index}].coverImage`]: '/images/default-product.png' })
   }
 })

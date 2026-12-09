@@ -1,4 +1,5 @@
 const clientCart = require('../../utils/clientCart')
+const clientImage = require('../../utils/clientImage')
 
 function withEditState(items) {
   return items.map(item => ({ ...item, editChecked: false }))
@@ -30,7 +31,19 @@ Page({
   loadCart() {
     this.setData({ loading: true, errorMessage: '' })
     return clientCart.callCart('list').then(result => {
-      const items = withEditState(result.items.map(item => ({ ...item, displayProduct: item.product || item.snapshot })))
+      const items = withEditState(result.items.map(item => {
+        const displayProduct = item.product || item.snapshot
+        const images = Array.isArray(displayProduct.images) ? displayProduct.images : []
+        const originalThumb = images[0]
+        return {
+          ...item,
+          displayProduct: {
+            ...displayProduct,
+            originalThumb,
+            thumbImage: clientImage.forThumb(originalThumb)
+          }
+        }
+      }))
       this.setData({
         items,
         editing: false,
@@ -188,6 +201,18 @@ Page({
   },
 
   noop() {},
+
+  onImageError(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    const item = this.data.items[index]
+    if (!item) return
+    const display = item.displayProduct || {}
+    if (display.originalThumb && display.thumbImage !== display.originalThumb) {
+      this.setData({ [`items[${index}].displayProduct.thumbImage`]: display.originalThumb })
+      return
+    }
+    this.setData({ [`items[${index}].displayProduct.thumbImage`]: '/images/default-product.png' })
+  },
 
   retryLoad() { this.loadCart() }
 })

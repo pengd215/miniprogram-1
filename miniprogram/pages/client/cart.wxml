@@ -28,7 +28,7 @@
         bindtap="toggleItem"
         data-index="{{index}}"
       />
-      <image class="item-image" src="{{item.displayProduct.images[0] || '/images/default-product.png'}}" mode="aspectFill" />
+      <image class="item-image" src="{{item.displayProduct.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
       <view class="item-info">
         <text class="item-model">{{item.displayProduct.car_model || '车型信息待补充'}}</text>
         <text class="item-meta">{{item.displayProduct.model_year || '年款不限'}}<text wx:if="{{item.displayProduct.direction}}"> · {{item.displayProduct.direction}}</text></text>

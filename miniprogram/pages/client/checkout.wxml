@@ -15,7 +15,7 @@
     <view class="section-heading"><text>商品清单</text><text>{{items.length}} 种</text></view>
     <view class="checkout-items">
       <view class="checkout-item" wx:for="{{items}}" wx:key="cart_id">
-        <image class="checkout-image" src="{{item.image || '/images/default-product.png'}}" mode="aspectFill" />
+        <image class="checkout-image" src="{{item.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
         <view class="checkout-item-info">
           <text class="item-title">{{item.car_model || '车型信息待补充'}}</text>
           <text class="item-meta">{{item.model_year || '年款不限'}}<text wx:if="{{item.direction}}"> · {{item.direction}}</text></text>

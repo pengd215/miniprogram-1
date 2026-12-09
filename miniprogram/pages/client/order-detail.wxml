@@ -11,7 +11,7 @@
     <view class="section-title">商品明细</view>
     <view class="order-card">
       <view class="detail-item" wx:for="{{order.items}}" wx:key="product_id">
-        <image class="detail-image" src="{{item.image || '/images/default-product.png'}}" mode="aspectFill" />
+        <image class="detail-image" src="{{item.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
         <view class="detail-item-info"><text class="item-model">{{item.car_model}}</text><text class="item-meta">{{item.model_year || '年款不限'}}<text wx:if="{{item.direction}}"> · {{item.direction}}</text></text><text class="item-price">¥ {{item.unit_price}} × {{item.quantity}}　¥ {{item.line_total}}</text></view>
       </view>
       <view class="detail-total"><text>参考总额</text><text>¥ {{order.total_amount}}</text></view>

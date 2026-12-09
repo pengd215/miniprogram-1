@@ -18,7 +18,7 @@
         bindtap="previewImages"
       >
         <swiper-item wx:for="{{product.images}}" wx:key="*this">
-          <image class="detail-image" src="{{item}}" mode="aspectFill" binderror="onImageError" data-index="{{index}}" />
+          <image class="detail-image" src="{{item}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
         </swiper-item>
       </swiper>
       <text class="image-counter" wx:if="{{product.images.length > 1}}">{{currentImage + 1}} / {{product.images.length}}</text>

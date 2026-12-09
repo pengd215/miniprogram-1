@@ -1,4 +1,23 @@
 const clientCart = require('../../utils/clientCart')
+const clientCache = require('../../utils/clientCache')
+const clientImage = require('../../utils/clientImage')
+
+const DETAIL_CACHE_TTL = 10 * 60 * 1000
+
+function detailCacheKey(productId) {
+  return `product:v2:${productId}`
+}
+
+function decorateProduct(product) {
+  const originalImages = Array.isArray(product.originalImages) && product.originalImages.length
+    ? product.originalImages
+    : (Array.isArray(product.images) ? product.images : [])
+  return {
+    ...product,
+    originalImages,
+    images: originalImages.map(clientImage.forDetail)
+  }
+}
 
 Page({
   data: {
@@ -16,25 +35,40 @@ Page({
       return
     }
     this.setData({ productId })
+    const cached = clientCache.get(detailCacheKey(productId))
+    if (cached) {
+      this.setData({ product: decorateProduct(cached), currentImage: 0, isLoading: false })
+      this.loadDetail({ silent: true })
+      return
+    }
     this.loadDetail()
   },
 
   onPullDownRefresh() {
-    this.loadDetail().finally(() => wx.stopPullDownRefresh())
+    this.loadDetail({ silent: Boolean(this.data.product) }).finally(() => wx.stopPullDownRefresh())
   },
 
-  loadDetail() {
-    this.setData({ isLoading: true, errorMessage: '' })
+  loadDetail(options) {
+    const silent = Boolean(options && options.silent)
+    if (!silent) this.setData({ isLoading: true, errorMessage: '' })
     return wx.cloud.callFunction({
       name: 'clientListProducts',
       data: { action: 'detail', productId: this.data.productId }
     }).then(response => {
       const result = response && response.result
       if (!result || !result.success) throw new Error((result && result.message) || '商品已下架或不存在')
-      this.setData({ product: result.product, currentImage: 0 })
+      const product = decorateProduct(result.product)
+      this.setData({ product, currentImage: 0, errorMessage: '' })
+      clientCache.set(detailCacheKey(this.data.productId), product, DETAIL_CACHE_TTL)
     }).catch(error => {
       console.error('[client/detail] 加载详情失败:', error)
-      this.setData({ product: null, errorMessage: error.message || '商品详情加载失败' })
+      const message = error.message || '商品详情加载失败'
+      if (/下架|不存在/.test(message)) {
+        clientCache.remove(detailCacheKey(this.data.productId))
+        this.setData({ product: null, errorMessage: message })
+      } else if (!this.data.product) {
+        this.setData({ product: null, errorMessage: message })
+      }
     }).finally(() => {
       this.setData({ isLoading: false })
     })
@@ -46,14 +80,21 @@ Page({
 
   onImageError(event) {
     const index = Number(event.currentTarget.dataset.index)
-    if (!this.data.product || !Number.isInteger(index) || !this.data.product.images[index]) return
+    const product = this.data.product
+    if (!product || !Number.isInteger(index) || !product.images[index]) return
+    const original = product.originalImages && product.originalImages[index]
+    if (original && product.images[index] !== original) {
+      this.setData({ [`product.images[${index}]`]: original })
+      return
+    }
     this.setData({ [`product.images[${index}]`]: '/images/default-product.png' })
   },
 
   previewImages() {
-    const images = this.data.product && this.data.product.images
+    const product = this.data.product
+    const images = product && product.originalImages
     if (!images || !images.length) return
-    wx.previewImage({ current: images[this.data.currentImage], urls: images })
+    wx.previewImage({ current: images[this.data.currentImage] || images[0], urls: images })
   },
 
   addToCart() {
