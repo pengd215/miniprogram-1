@@ -7,7 +7,7 @@
 ![Backend](https://img.shields.io/badge/backend-CloudBase%20(Serverless)-ff69b4)
 ![Version](https://img.shields.io/badge/version-1.2.0-orange)
 
-面向企业内部员工提供配件建档、出入库、流水追踪、库存预警、仓库库位管理等功能，同时为下游客户提供独立的报价查询入口。`v1.2.0` 已完成云函数部署，登录会话增强和只读查询接口已纳入当前版本。
+面向企业内部员工提供配件建档、出入库、流水追踪、库存预警、仓库库位管理等功能，同时为下游客户提供商品推荐、报价查询、购物车与订单意向流程。`v1.2.0` 已完成云函数部署，登录会话增强和只读查询接口已纳入当前版本。
 
 - 前端：微信小程序原生框架（WXML / WXSS / JS）
 - 后端：微信云开发（云函数 + 云数据库 + 文件存储），无需自建服务器
@@ -55,11 +55,19 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/stock_location.png" width="200"> | <img src="docs/screenshots/todo_list.png" width="200"> | |
 
-**客户报价**
+**客户端订货流程（功能分支）**
 
-| 客户端首页 | 报价信息页 | |
+| 首页推荐 | 配件查询 | 查询结果 |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/client_page.png" width="200"> | <img src="docs/screenshots/client_return.png" width="200"> | |
+| <img src="images/client/client-home.png" width="200"> | <img src="images/client/client-search.png" width="200"> | <img src="images/client/client-search-results.png" width="200"> |
+
+| 商品详情 | 详情操作 | 购物车 |
+| :---: | :---: | :---: |
+| <img src="images/client/client-detail.png" width="200"> | <img src="images/client/client-detail-actions.png" width="200"> | <img src="images/client/client-cart.png" width="200"> |
+
+| 数量核对 | 确认订单 | |
+| :---: | :---: | :---: |
+| <img src="images/client/client-cart-confirm.png" width="200"> | <img src="images/client/client-checkout.png" width="200"> | |
 
 
 ## 功能特性
@@ -71,14 +79,15 @@
 - **一键建档**：查询不到配件时提示立即建档，新档案初始状态为"待完善"，可在待办列表统一处理
 - **扫码管理**：为每个配件生成二维码（Base64，可保存到相册），扫码可定位库位、绑定商品
 - **库存出入库**：入库/出库操作采用数据库事务，确保"库存变动 + 流水记录"同时成功或同时失败；出库自动校验库存是否充足
-- **流水日志追踪**：按 OE 编码 / 日期 / 出入库类型筛选，聚合联表展示操作人姓名；管理员可查看全部流水，其他角色只能查看本人经手记录；支持按时间范围与类型批量导出流水为 CSV 文件（可用 Excel 打开，单次最多 2000 条），可打开、分享或保存
+- **流水日志追踪**：按 OE 编码 / 时间区间（今天、近7天、本月、自定义）/ 出入库类型筛选，聚合联表展示操作人姓名；管理员可查看全部流水，其他角色只能查看本人经手记录；支持按时间范围与类型批量导出流水为 CSV 文件（可用 Excel 打开，单次最多 2000 条），可打开、分享或保存
 - **常用备注快捷输入**（v1.1.1）：入库 / 出库页备注框下方固定展示常用备注标签栏，点按即填入备注，支持添加与长按删除常用语（最多 20 条，本机存储，两页共用）
 - **客户报价页 OE 编号美化**（v1.1.1）：查询结果中的多个 OE 编号拆分为固定宽度单元格，每行三个整齐排布，超长自动省略号
 - **库存预警**：支持全局预警阈值（可在设置中调整）与单品自定义预警值，库存状态自动标记为"缺货 / 紧张 / 充足"
 - **仓库库位管理**：库区增删、库位批量生成（行列号自动编码，单次最多 500 个）、扫码绑定 / 解绑商品
 - **员工权限管理**：管理员可新增员工、分配角色、切换在职/离职（停用）状态、删除员工（二次确认防误删），内置"至少保留一名管理员"保护防止系统锁死；员工列表支持按姓名/账号关键词与角色分类筛选
 - **客户报价查询**：客户角色登录后进入独立的报价查询页，仅返回报价相关字段，避免内部信息（库存、成本）泄露
-- **客户端商品展览（功能分支首版）**：客户登录进入商品首页，支持带图商品分页、报价详情和首页/查询/购物车/我的四 Tab 导航；购物车目前为阶段占位，尚未开放加购和下单
+- **客户端商品推荐与订货流程（功能分支）**：客户登录后进入商品推荐首页，支持含图商品随机推荐、报价详情和首页/查询/购物车/我的四 Tab 导航；查询结果支持数量步进加购，首页加购弹出数量选择；购物车支持编辑、多选删除、全选和提交前数量核对；确认订单页填写联系人与备注后提交订单意向
+- **客户端加载优化（功能分支）**：首页、查询结果和商品详情采用本地缓存 + 后台刷新；商品图片通过云存储缩略图与 WebP 输出，列表图从约 800KB 降至数 KB，并保留原图兜底
 - **只读 HTTP 查询接口**：`httpQueryPart` 通过访问令牌白名单（可选 IP 白名单）对外提供配件只读查询，仅返回车型、年款、方向、价格、库存和备注字段；未配置 `ACCESS_TOKENS` 时默认拒绝访问
 
 ### 🆕 操作回退功能（v1.1.0 新增）
@@ -115,7 +124,7 @@
 ┌───────────────▼─────────────────────────────────────────────┐
 │                 微信云开发（CloudBase）                        │
 │  ┌───────────┐  ┌───────────┐  ┌──────────────────────────┐  │
-│  │ 云函数×18  │  │ 云数据库×7 │  │ 权限校验（OpenID+角色+令牌） │  │
+│  │ 云函数×22  │  │ 云数据库×11 │  │ 权限校验（OpenID+角色+令牌） │  │
 │  │ Node.js    │  │ NoSQL     │  │ 事务 / 快照 / 只读白名单      │  │
 │  └───────────┘  └───────────┘  └──────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
@@ -139,10 +148,13 @@
 | 库区管理 | `pages/warehouse/warehouseArea/index` | 库区增删 |
 | 库位管理 | `pages/warehouse/locationMgr/index` | 库位批量生成、扫码绑定商品 |
 | 员工权限 | `pages/permission/index` | 员工新增/角色分配/在职离职切换/删除（仅管理员） |
-| 客户报价 | `pages/client/search` | 客户报价查询入口（OE 编号三列固定排布） |
-| 客户首页 | `pages/client/home` | 可售带图商品展览，分页加载 |
-| 商品详情 | `pages/client/detail` | 图片预览、车型/年款/方向/OE 编号/参考价；不展示库存与库位 |
-| 客户购物车 / 我的 | `pages/client/cart`、`pages/client/mine` | 四 Tab 导航；购物车阶段占位，我的页显示账号并支持退出 |
+| 客户报价 | `pages/client/search` | 客户报价查询；结果支持数量步进与加入购物车 |
+| 客户首页 | `pages/client/home` | 商品推荐、含图商品随机排序、数量加购 |
+| 商品详情 | `pages/client/detail` | 图片预览、车型/年款/方向/OE 编号/参考价；缩略图展示并保留原图兜底；不展示库存与库位 |
+| 客户购物车 | `pages/client/cart` | 编辑、多选删除、全选、数量调整与提交前数量核对 |
+| 确认订单 | `pages/client/checkout` | 联系人/备注填写、服务端核价、提交订单意向 |
+| 我的订单 | `pages/client/orders`、`pages/client/order-detail` | 订单意向列表与详情 |
+| 我的 | `pages/client/mine` | 账号信息展示与退出登录 |
 | 账号设置 | `pages/account_setting/setting` | 账号信息设置 |
 | 帮助反馈 | `pages/help_feedback/feedback` | 功能反馈提交 |
 
@@ -162,8 +174,11 @@
 | `warehouseManage` | 库区 / 库位管理：增删、批量生成、扫码绑定 / 解绑商品 | v1.0 |
 | `managePermission` | 员工档案全生命周期管理：列表查询、新增员工、角色分配、在职/离职状态切换、删除员工（仅管理员，含管理员保护） | v1.0 |
 | `exportFlowData` | 流水批量导出：按时间范围与出入库类型查询，联表补齐车型/参考价格/操作人，按角色控制导出范围 | v1.0 |
-| `clientSearchQuote` | 客户报价查询（客户身份校验与字段投影） | v1.0 |
-| `clientListProducts` | 客户首页商品分页与详情查询；校验客户角色并投影展示字段 | 功能分支首版，待部署 |
+| `clientSearchQuote` | 客户报价查询（客户身份校验与字段投影） | 功能分支 |
+| `clientListProducts` | 客户商品推荐/详情查询；校验客户角色并投影展示字段 | 功能分支 |
+| `cartManage` | 购物车增删改查、数量调整、批量删除、批量全选 | 功能分支 |
+| `submitOrder` | 订单意向服务端核价与提交、联系人与备注校验 | 功能分支 |
+| `orderManage` | 客户订单意向列表与详情查询 | 功能分支 |
 | `httpQueryPart` | 只读 HTTP 查询接口：按编号 / 车型查询，令牌白名单鉴权，字段投影返回 | v1.2.0 🆕 |
 | `generateQRCode` | 基于 `qrcode` 库生成配件二维码（Base64） | v1.0 |
 | **`undoOperation`** | **🆕 操作回退核心引擎**：支持入库 / 出库 / 产品创建的逆向回滚，含权限控制与审计日志 | v1.1 新增 |
@@ -181,6 +196,10 @@
 | `locations` | 库位定义及商品绑定关系 | v1.0 |
 | `settings` | 全局配置（如库存预警阈值） | v1.0 |
 | **`operation_snapshots`** | **🆕 操作快照集合**（操作前完整数据、操作参数、回退状态、审计信息） | v1.1 新增 |
+| `carts` | 客户购物车（商品、数量、选中状态、报价快照） | 功能分支 |
+| `cartRequests` | 加购请求幂等记录 | 功能分支 |
+| `orderQuotes` | 订单意向服务端核价快照 | 功能分支 |
+| `orders` | 客户订单意向（商品明细、联系人、状态） | 功能分支 |
 
 ### operation_snapshots 集合字段说明
 
@@ -211,7 +230,7 @@
 | `warehouse_manager` | 仓库管理员：可管理仓库配置与预警配置 | ✅ 可执行回退 |
 | `sales` | 业务员 | ❌ 不可回退 |
 | `worker` | 普通员工 | ❌ 不可回退 |
-| `customer` | 客户：登录后进入报价查询，不进入管理后台 | ❌ 无权限 |
+| `customer` | 客户：登录后进入商品推荐、报价查询、购物车与订单意向流程，不进入管理后台 | ❌ 无权限 |
 
 
 ## 快速开始
@@ -226,19 +245,24 @@
 1. **导入项目**：打开微信开发者工具，导入本目录，替换 `project.config.json` 中的 `appid` 为你自己的小程序 AppID
 2. **开通云开发**：点击"云开发"开通环境，在 `miniprogram/app.js` 中将 `env` 改为你的云环境 ID
 3. **部署云函数**：在开发者工具中对 `cloudfunctions/` 下的每个云函数目录右键选择"上传并部署（云端安装依赖）"；或参考 `uploadCloudFunction.sh` 的命令行部署方式（该脚本为示例占位，需按实际环境 ID 与项目路径修改后使用）
-   > ⚠️ **`v1.2.0` 已部署到当前云环境。客户端商品展览首版仍在功能分支，未部署到生产环境。合入/切换环境时还需重新部署以下云函数**：
+   > ⚠️ **`v1.2.0` 已部署到当前云环境。客户端商品推荐与订货流程位于功能分支，合并到生产前需重新部署以下云函数**：
    > - `userLogin`（会话令牌签发、服务端登出）
    > - `autoLogin`（新建，OpenID + 会话令牌校验与滑动续期）
    > - `httpQueryPart`（新建，只读 HTTP 查询接口）
-   > - `clientListProducts`（新建，客户首页展览与详情）
-   > - `clientSearchQuote`（客户身份校验与可售状态过滤已更新）
+   > - `clientListProducts`、`clientSearchQuote`（客户商品推荐、查询与详情）
+   > - `cartManage`、`submitOrder`、`orderManage`（购物车、订单意向、订单查询）
+   > - `getFlowList`、`exportFlowData`（流水时间范围筛选与导出时区修正）
    > - `submitInbound`、`submitOutbound`、`undoOperation`（回退功能相关，已有改动）
    >
-   > 全新环境建议将 `cloudfunctions/` 下的 **18 个**云函数全部部署一次，并完成登录、退出、库存事务和客户端访问回归。
-4. **创建数据库集合**：手动创建以下 **7 个**集合：
+   > 全新环境建议将 `cloudfunctions/` 下的 **22 个**云函数全部部署一次，并完成登录、退出、库存事务和客户端订货流程回归。
+4. **创建数据库集合**：手动创建以下 **11 个**集合：
    - `products`、`employees`、`transaction_logs`、`warehouses`、`locations`、`settings`
    - **`operation_snapshots`**（🆕 新增，操作快照集合）
-5. **创建数据库索引**（推荐）：为 `operation_snapshots` 集合创建以下索引以优化查询性能：
+   - `carts`、`cartRequests`、`orderQuotes`、`orders`（客户端购物车与订单意向）
+5. **创建数据库索引**（推荐）：
+   - `products`：`status + update_time`（首页商品推荐排序）
+   - `transaction_logs`：`create_time`、`_openid + create_time`、`type + create_time`（流水时间范围筛选）
+   - `operation_snapshots` 集合：
    - 组合索引：`target_doc_id` + `create_time`（升序）
    - 组合索引：`operator_openid` + `create_time`（降序）
    - 单字段索引：`status`
@@ -269,9 +293,11 @@ miniprogram-1/
 │   ├── cleanEditSnapshots/ # 🆕 编辑快照一次性清理云函数
 │   ├── submitInbound/    # 🔄 入库云函数（已改造）
 │   ├── submitOutbound/   # 🔄 出库云函数（已改造）
-│   └── ...               # 共 18 个云函数
+│   └── ...               # 共 22 个云函数
+├── images/               # README 功能截图（文档图片，不打包进小程序）
+│   └── client/           # 客户端订货流程截图
 ├── docs/                 # 项目文档
-│   └── screenshots/      # 功能截图
+│   └── screenshots/      # 历史功能截图
 ├── uploadCloudFunction.sh # 云函数批量上传脚本
 └── project.config.json   # 小程序项目配置（本地，不入库）
 ```
