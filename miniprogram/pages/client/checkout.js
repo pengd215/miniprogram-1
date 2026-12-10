@@ -1,4 +1,12 @@
 const clientCart = require('../../utils/clientCart')
+const clientImage = require('../../utils/clientImage')
+
+function decorateItems(items) {
+  return (items || []).map(item => {
+    const originalImage = item.image || ''
+    return { ...item, originalImage, thumbImage: clientImage.forThumb(originalImage) }
+  })
+}
 
 function createRequestId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
@@ -42,7 +50,7 @@ Page({
       if (!result || !result.success) throw new Error((result && result.message) || '报价准备失败')
       this.setData({
         quoteId: result.quoteId,
-        items: result.items || [],
+        items: decorateItems(result.items),
         totalAmount: Number(result.totalAmount || 0).toFixed(2),
         priceChanges: result.priceChanges || []
       })
@@ -53,6 +61,17 @@ Page({
 
   onFieldInput(event) {
     this.setData({ [event.currentTarget.dataset.field]: event.detail.value })
+  },
+
+  onImageError(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    const item = this.data.items[index]
+    if (!item) return
+    if (item.originalImage && item.thumbImage !== item.originalImage) {
+      this.setData({ [`items[${index}].thumbImage`]: item.originalImage })
+      return
+    }
+    this.setData({ [`items[${index}].thumbImage`]: '/images/default-product.png' })
   },
 
   submitOrder(confirmedPriceChange) {
@@ -71,7 +90,7 @@ Page({
     }).then(response => {
       const result = response && response.result
       if (result && result.needsPriceConfirm) {
-        this.setData({ quoteId: result.quoteId, items: result.items || [], totalAmount: Number(result.totalAmount || 0).toFixed(2), priceChanges: result.priceChanges || [] })
+        this.setData({ quoteId: result.quoteId, items: decorateItems(result.items), totalAmount: Number(result.totalAmount || 0).toFixed(2), priceChanges: result.priceChanges || [] })
         this.setData({ submitting: false })
         this.confirmLatestPrice()
         return

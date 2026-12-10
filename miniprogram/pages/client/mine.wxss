@@ -90,13 +90,11 @@ page {
 .logout-button {
   margin-top: 32rpx;
   color: #a23b32;
-  font-size: 26rpx;
-  line-height: 82rpx;
+  border-color: #ecd9d6;
   background: #ffffff;
-  border: 1rpx solid #e6d5d2;
-  border-radius: 8rpx;
 }
 
-.logout-button::after {
-  border: 0;
+.logout-hover {
+  color: #8f322a;
+  background: #fbf3f2;
 }

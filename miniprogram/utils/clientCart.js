@@ -5,6 +5,7 @@ function createRequestId() {
 function updateCartCount(count) {
   const app = getApp()
   app.globalData.cartCount = Number(count) || 0
+  app.globalData.cartCountFetchedAt = Date.now()
 }
 
 function callCart(action, data) {

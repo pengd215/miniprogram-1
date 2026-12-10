@@ -325,6 +325,33 @@ page {
   margin-bottom: 36rpx;
 }
 
+.date-filter-modal {
+  width: 650rpx;
+}
+
+.range-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 30rpx;
+}
+
+.range-chip {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: #f5f6f8;
+  color: #666;
+  font-size: 24rpx;
+  transition: all 0.15s ease;
+}
+
+.range-chip.active {
+  background: #2979ff;
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: 0 4rpx 10rpx rgba(41, 121, 255, 0.2);
+}
+
 .export-row {
   display: flex;
   align-items: center;

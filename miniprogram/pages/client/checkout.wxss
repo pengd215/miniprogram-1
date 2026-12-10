@@ -30,8 +30,5 @@ page { min-height: 100%; background: #f3f5f3; }
 .submit-bar { position: fixed; z-index: 80; right: 0; bottom: 0; left: 0; padding: 16rpx 24rpx calc(18rpx + env(safe-area-inset-bottom)); background: #fff; border-top: 1rpx solid #e2e7e3; }
 .total-block { display: flex; align-items: baseline; justify-content: space-between; color: #78827b; font-size: 20rpx; }
 .total-amount { color: #ad3d34; font-size: 30rpx; font-weight: 700; }
-.submit-button,.secondary-button { display: flex; height: 68rpx; align-items: center; justify-content: center; padding: 0; color: #fff; font-size: 23rpx; line-height: 1; background: #2f6e49; border-radius: 6rpx; }
-.submit-button { margin-top: 10rpx; }
-.submit-button::after,.secondary-button::after { border: 0; }
-.state-message { display: flex; min-height: 55vh; flex-direction: column; align-items: center; justify-content: center; color: #78827b; font-size: 23rpx; text-align: center; }
-.secondary-button { min-width: 220rpx; margin-top: 18rpx; padding: 0 22rpx; color: #286644; background: #fff; border: 1rpx solid #cbd8ce; }
+.submit-button { margin-top: 12rpx; }
+.state-message { display: flex; min-height: 55vh; flex-direction: column; align-items: center; justify-content: center; gap: 14rpx; color: #78827b; font-size: 23rpx; text-align: center; }

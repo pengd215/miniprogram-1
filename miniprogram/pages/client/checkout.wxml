@@ -7,15 +7,15 @@
   <view wx:if="{{loading}}" class="state-message">正在核对商品与最新报价</view>
   <view wx:elif="{{errorMessage && !items.length}}" class="state-message">
     <text>{{errorMessage}}</text>
-    <button class="secondary-button" bindtap="retry">重新核价</button>
-    <button class="secondary-button" bindtap="backToCart">返回购物车</button>
+    <button class="ui-btn ui-btn-secondary ui-btn-sm" hover-class="ui-btn-secondary-hover" bindtap="retry">重新核价</button>
+    <button class="ui-btn ui-btn-ghost ui-btn-sm" hover-class="ui-btn-ghost-hover" bindtap="backToCart">返回购物车</button>
   </view>
 
   <block wx:elif="{{items.length}}">
     <view class="section-heading"><text>商品清单</text><text>{{items.length}} 种</text></view>
     <view class="checkout-items">
       <view class="checkout-item" wx:for="{{items}}" wx:key="cart_id">
-        <image class="checkout-image" src="{{item.image || '/images/default-product.png'}}" mode="aspectFill" />
+        <image class="checkout-image" src="{{item.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
         <view class="checkout-item-info">
           <text class="item-title">{{item.car_model || '车型信息待补充'}}</text>
           <text class="item-meta">{{item.model_year || '年款不限'}}<text wx:if="{{item.direction}}"> · {{item.direction}}</text></text>
@@ -41,7 +41,7 @@
     <view class="inventory-note">这是订单意向，不扣减或预留库存。最终库存、价格及定金由业务员联系确认。</view>
     <view class="submit-bar">
       <view class="total-block"><text>当前参考总额</text><text class="total-amount">¥ {{totalAmount}}</text></view>
-      <button class="submit-button" loading="{{submitting}}" disabled="{{submitting || loading}}" bindtap="onSubmitTap">提交订单意向</button>
+      <button class="ui-btn ui-btn-primary ui-btn-lg ui-btn-block submit-button" hover-class="ui-btn-primary-hover" loading="{{submitting}}" disabled="{{submitting || loading}}" bindtap="onSubmitTap">提交订单意向</button>
     </view>
   </block>
 </view>

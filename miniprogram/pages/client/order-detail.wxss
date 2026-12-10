@@ -21,6 +21,5 @@ page { min-height: 100%; background: #f3f5f3; }
 .contact-card { display: flex; flex-direction: column; gap: 12rpx; color: #4c5950; font-size: 21rpx; }
 .inventory-note { margin-top: 18rpx; padding: 16rpx; color: #6f7a72; font-size: 20rpx; line-height: 1.5; background: #eaf0eb; border-radius: 6rpx; }
 .action-row { display: flex; gap: 14rpx; margin-top: 22rpx; }
-.action-row button { display: flex; height: 70rpx; flex: 1; align-items: center; justify-content: center; color: #286644; font-size: 22rpx; background: #fff; border: 1rpx solid #cbd8ce; border-radius: 6rpx; }
-.action-row button::after { border: 0; }
+.action-row button { flex: 1; }
 .order-state { display: flex; min-height: 50vh; align-items: center; justify-content: center; color: #78827b; font-size: 23rpx; }

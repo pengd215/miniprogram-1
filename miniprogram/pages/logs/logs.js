@@ -10,13 +10,13 @@ const escapeCsv = (val) => {
   }
   return s;
 };
+// 补零函数
+const padZero = (num) => num < 10 ? '0' + num : num;
+
 //格式化时间的工具函数
 const formatTime = (dateStr) => {
   if (!dateStr) return '';
   const date = new Date(dateStr);
-  
-  // 补零函数
-  const padZero = (num) => num < 10 ? '0' + num : num;
 
   const year = date.getFullYear();
   const month = padZero(date.getMonth() + 1);
@@ -28,10 +28,59 @@ const formatTime = (dateStr) => {
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 };
 
+const formatDateOnly = (date) => {
+  const d = date || new Date();
+  return `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
+};
+
+const getPresetRange = (preset) => {
+  const today = new Date();
+  const todayStr = formatDateOnly(today);
+  if (preset === 'today') return { start: todayStr, end: todayStr };
+  if (preset === 'week') {
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - 6);
+    return { start: formatDateOnly(weekStart), end: todayStr };
+  }
+  if (preset === 'month') {
+    return { start: `${today.getFullYear()}-${padZero(today.getMonth() + 1)}-01`, end: todayStr };
+  }
+  return { start: '', end: '' };
+};
+
+const getRangeLabel = (start, end, preset) => {
+  if (!start && !end) return '不限';
+  if (preset === 'today') return '今天';
+  if (preset === 'week') return '近7天';
+  if (preset === 'month') return '本月';
+  if (!start) return `至 ${end.slice(5)}`;
+  if (!end || start === end) return start.slice(5);
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  return sameYear ? `${start.slice(5)} ~ ${end.slice(5)}` : `${start} ~ ${end}`;
+};
+
+const detectPreset = (start, end) => {
+  if (!start && !end) return 'all';
+  const todayRange = getPresetRange('today');
+  if (start === todayRange.start && end === todayRange.end) return 'today';
+  const weekRange = getPresetRange('week');
+  if (start === weekRange.start && end === weekRange.end) return 'week';
+  const monthRange = getPresetRange('month');
+  if (start === monthRange.start && end === monthRange.end) return 'month';
+  return 'custom';
+};
+
 Page({
   data: {
     FlowList: [],      // 注意这里是大写 F
-    selectedDate: '',  // 选中的日期字符串 "2023-10-27"
+    startDate: '',     // 已应用的开始日期 YYYY-MM-DD
+    endDate: '',       // 已应用的结束日期 YYYY-MM-DD
+    dateRangeLabel: '不限',
+    showDateModal: false,
+    draftStartDate: '',
+    draftEndDate: '',
+    draftPreset: 'all',
+    todayDate: '',
     searchKey: '',     // 搜索框的内容
     page: 1,           // 当前页码
     isLoading: false,  // 是否正在加载
@@ -54,7 +103,7 @@ Page({
 
   onLoad() {
     // 直接用 app.js 缓存的 openid，避免无参调用云函数
-    this.setData({ myOpenId: app.globalData.openid || '' });
+    this.setData({ myOpenId: app.globalData.openid || '', todayDate: formatDateOnly(new Date()) });
     
     // 【新增】获取当前角色信息，用于控制撤销按钮权限
     this.loadMyRole();
@@ -78,13 +127,81 @@ Page({
     });
   },
 
-  // 日期选择回调
-  onDateChange(e) {
-    console.log('用户选择了日期:', e.detail.value);
+  // 打开时间范围弹窗
+  onOpenDateFilter() {
+    const { startDate, endDate } = this.data;
     this.setData({
-      selectedDate: e.detail.value
+      showDateModal: true,
+      draftStartDate: startDate,
+      draftEndDate: endDate,
+      draftPreset: detectPreset(startDate, endDate),
+      todayDate: formatDateOnly(new Date())
     });
   },
+
+  onCloseDateFilter() {
+    this.setData({ showDateModal: false });
+  },
+
+  // 快捷区间
+  onFilterPreset(e) {
+    const preset = e.currentTarget.dataset.preset;
+    if (preset === 'custom') {
+      this.setData({ draftPreset: 'custom' });
+      return;
+    }
+    const range = getPresetRange(preset);
+    this.setData({
+      draftPreset: preset,
+      draftStartDate: range.start,
+      draftEndDate: range.end
+    });
+  },
+
+  onFilterStartChange(e) {
+    const value = e.detail.value;
+    const end = this.data.draftEndDate;
+    this.setData({
+      draftStartDate: value,
+      draftEndDate: end && end < value ? value : end,
+      draftPreset: 'custom'
+    });
+  },
+
+  onFilterEndChange(e) {
+    const value = e.detail.value;
+    const start = this.data.draftStartDate;
+    this.setData({
+      draftEndDate: value,
+      draftStartDate: start && value < start ? value : start,
+      draftPreset: 'custom'
+    });
+  },
+
+  // 应用时间范围
+  onConfirmDateFilter() {
+    let { draftStartDate, draftEndDate, draftPreset } = this.data;
+    if (draftStartDate && draftEndDate && draftEndDate < draftStartDate) {
+      return wx.showToast({ title: '结束日期不能早于开始日期', icon: 'none' });
+    }
+    if (!draftStartDate && draftEndDate) draftStartDate = draftEndDate;
+    if (draftStartDate && !draftEndDate) draftEndDate = draftStartDate;
+    if (!draftStartDate && !draftEndDate) draftPreset = 'all';
+
+    this.setData({
+      startDate: draftStartDate,
+      endDate: draftEndDate,
+      dateRangeLabel: getRangeLabel(draftStartDate, draftEndDate, draftPreset),
+      showDateModal: false,
+      page: 1,
+      FlowList: [],
+      hasMore: true
+    }, () => {
+      this.fetchLogs();
+      wx.pageScrollTo({ scrollTop: 0, duration: 200 });
+    });
+  },
+
    // 切换 Tab 事件
   onTabChange(e) {
     const type = e.currentTarget.dataset.type; // 获取 wxml 传来的 type
@@ -102,13 +219,13 @@ Page({
   // 点击"查询"按钮
   onSearch() {
     // 点击查询时，重置页码为1，并重新加载
-    this.setData({ page: 1, FlowList: [] });
+    this.setData({ page: 1, FlowList: [], hasMore: true });
     this.fetchLogs();
   },
 
   // 下拉刷新
   onPullDownRefresh() {
-    this.setData({ page: 1, FlowList: [] });
+    this.setData({ page: 1, FlowList: [], hasMore: true });
     this.fetchLogs().then(() => {
       wx.stopPullDownRefresh();
     });
@@ -124,25 +241,30 @@ Page({
 
   // 【核心】调用云函数获取数据
   fetchLogs(isLoadMore = false) {
-    // 如果正在加载，防止重复请求
-    if (this.data.isLoading) return;
+    // 加载更多时如果已经在请求中，直接忽略；筛选/查询则允许发起新请求并忽略旧响应
+    if (isLoadMore && this.data.isLoading) return Promise.resolve();
+    const seq = (this.requestSeq || 0) + 1;
+    this.requestSeq = seq;
     this.setData({ isLoading: true });
 
     console.log('准备查询参数:', { 
       key: this.data.searchKey, 
-      date: this.data.selectedDate 
+      startDate: this.data.startDate,
+      endDate: this.data.endDate
     });
 
     return wx.cloud.callFunction({
       name: 'getFlowList', 
       data: {
         oe_no: this.data.searchKey,   
-        dateStr: this.data.selectedDate, 
+        startDate: this.data.startDate,
+        endDate: this.data.endDate,
         type: this.data.currentTab === 'all' ? '' : this.data.currentTab,
         page: this.data.page,
         pageSize: 20
       }
     }).then(res => {
+      if (seq !== this.requestSeq) return;
       if (!res.result || !res.result.success) {
         throw new Error(res.result ? res.result.msg : '云函数返回异常');
       }
@@ -202,27 +324,30 @@ Page({
       // 只保留这一个 setData，且变量名必须与 data 中的 FlowList 一致
       this.setData({
         FlowList: isLoadMore ? [...this.data.FlowList, ...processedList] : processedList,
-        isLoading: false,
         hasMore: newList.length === 20,
       });
 
     }).catch(err => {
+      if (seq !== this.requestSeq) return;
       console.error("查流水失败", err);
       wx.showToast({ title: '网络开小差了', icon: 'none' });
-      this.setData({ isLoading: false });
+    }).finally(() => {
+      if (seq === this.requestSeq) this.setData({ isLoading: false });
     });
   },
 
   // ==================== 批量导出 ====================
 
-  // 打开导出弹窗：默认按当前 Tab 预选导出类型，默认导出当天
+  // 打开导出弹窗：默认沿用当前筛选的时间范围（未筛选时导出当天）
   onOpenExport() {
     const today = formatTime(new Date()).slice(0, 10);
+    const start = this.data.startDate || today;
+    const end = this.data.endDate || start;
     const tabIndex = Math.max(EXPORT_TYPES.indexOf(this.data.currentTab), 0);
     this.setData({
       showExportModal: true,
-      exportStartDate: today,
-      exportEndDate: today,
+      exportStartDate: start,
+      exportEndDate: end,
       exportTypeIndex: tabIndex
     });
   },
@@ -443,7 +568,7 @@ Page({
           });
           // 延迟刷新列表以更新状态
           setTimeout(() => {
-            this.setData({ page: 1, FlowList: [] });
+            this.setData({ page: 1, FlowList: [], hasMore: true });
             this.fetchLogs();
           }, 1500);
         } else {

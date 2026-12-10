@@ -141,37 +141,11 @@ page {
 }
 
 .add-cart-action {
-  display: flex;
   flex: 1;
-  height: 84rpx;
-  align-items: center;
-  justify-content: center;
-  color: #286644;
-  font-size: 25rpx;
-  line-height: 1;
-  background: #eaf1ec;
-  border-radius: 8rpx;
-}
-
-.add-cart-action::after {
-  border: 0;
 }
 
 .back-button {
-  display: flex;
   flex: 1;
-  height: 84rpx;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 28rpx;
-  line-height: 1;
-  background: #246b45;
-  border-radius: 8rpx;
-}
-
-.back-button::after {
-  border: 0;
 }
 
 .loading-state,

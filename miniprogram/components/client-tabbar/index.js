@@ -1,3 +1,5 @@
+const CART_COUNT_CACHE_TTL = 60 * 1000
+
 Component({
   properties: {
     active: {
@@ -33,17 +35,22 @@ Component({
       const app = getApp()
       const cached = Number(app.globalData.cartCount) || 0
       this.setData({ cartCount: cached })
+      const fetchedAt = Number(app.globalData.cartCountFetchedAt) || 0
+      if (fetchedAt && Date.now() - fetchedAt < CART_COUNT_CACHE_TTL) return
       wx.cloud.callFunction({ name: 'cartManage', data: { action: 'count' } }).then(response => {
         const result = response && response.result
         if (!result || !result.success) return
         app.globalData.cartCount = Number(result.count) || 0
+        app.globalData.cartCountFetchedAt = Date.now()
         this.setData({ cartCount: app.globalData.cartCount })
       }).catch(error => console.warn('[client-tabbar] 购物车计数加载失败:', error))
     },
 
     setCartCount(count) {
       const value = Number(count) || 0
-      getApp().globalData.cartCount = value
+      const app = getApp()
+      app.globalData.cartCount = value
+      app.globalData.cartCountFetchedAt = Date.now()
       this.setData({ cartCount: value })
     },
 

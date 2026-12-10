@@ -1,43 +1,99 @@
 <view class="cart-page">
   <view class="cart-heading">
-    <text class="cart-title">购物车</text>
-    <text class="cart-subtitle">加入清单的配件</text>
+    <view class="heading-copy">
+      <text class="cart-title">购物车</text>
+      <text class="cart-subtitle">加入清单的配件</text>
+    </view>
+    <button wx:if="{{items.length}}" class="ui-btn ui-btn-ghost ui-btn-sm edit-toggle" hover-class="ui-btn-ghost-hover" bindtap="toggleEdit">{{editing ? '完成' : '编辑'}}</button>
   </view>
+
   <view wx:if="{{loading && !items.length}}" class="cart-state">正在加载购物车</view>
   <view wx:elif="{{errorMessage && !items.length}}" class="cart-state">
     <text>{{errorMessage}}</text>
-    <button class="retry-button" bindtap="retryLoad">重试</button>
+    <button class="ui-btn ui-btn-secondary ui-btn-sm retry-button" hover-class="ui-btn-secondary-hover" bindtap="retryLoad">重试</button>
   </view>
   <view wx:elif="{{!items.length}}" class="cart-state">
     <view class="empty-mark"></view>
     <text class="empty-title">购物车还是空的</text>
     <text class="empty-copy">去首页挑选适配商品</text>
   </view>
+
   <view wx:else class="cart-list">
     <view class="cart-item" wx:for="{{items}}" wx:key="_id">
-      <checkbox class="item-check" checked="{{item.selected}}" disabled="{{!item.available}}" color="#286644" bindtap="toggleSelected" data-index="{{index}}" />
-      <image class="item-image" src="{{item.displayProduct.images[0] || '/images/default-product.png'}}" mode="aspectFill" />
+      <checkbox
+        class="item-check"
+        checked="{{editing ? item.editChecked : item.selected}}"
+        disabled="{{!editing && !item.available}}"
+        color="#2f6e49"
+        bindtap="toggleItem"
+        data-index="{{index}}"
+      />
+      <image class="item-image" src="{{item.displayProduct.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
       <view class="item-info">
         <text class="item-model">{{item.displayProduct.car_model || '车型信息待补充'}}</text>
         <text class="item-meta">{{item.displayProduct.model_year || '年款不限'}}<text wx:if="{{item.displayProduct.direction}}"> · {{item.displayProduct.direction}}</text></text>
         <text class="item-warning" wx:if="{{!item.available}}">商品已下架，无法选择</text>
         <text class="item-warning" wx:elif="{{item.priceChanged}}">当前报价已变化，请核对新价格</text>
         <view class="item-bottom">
-          <text class="item-price">¥ {{item.displayProduct.price}}</text>
-          <view class="quantity-control">
-            <button bindtap="changeQuantity" data-index="{{index}}" data-step="-1">-</button>
-            <text>{{item.quantity}}</text>
-            <button bindtap="changeQuantity" data-index="{{index}}" data-step="1">+</button>
+          <text class="item-price"><text class="item-currency">¥</text>{{item.displayProduct.price}}</text>
+          <view wx:if="{{!editing}}" class="ui-stepper ui-stepper-sm">
+            <button data-index="{{index}}" data-step="-1" catchtap="changeQuantity">−</button>
+            <text class="ui-stepper-value">{{item.quantity}}</text>
+            <button data-index="{{index}}" data-step="1" catchtap="changeQuantity">+</button>
           </view>
         </view>
-        <text class="remove-link" bindtap="removeItem" data-id="{{item._id}}">移除</text>
+        <text class="remove-link" wx:if="{{!editing}}" bindtap="removeItem" data-id="{{item._id}}">移除</text>
       </view>
     </view>
   </view>
-  <view class="cart-footer" wx:if="{{items.length}}">
-    <view><text class="total-label">已选 {{selectedCount}} 件</text><text class="total-value">¥ {{selectedTotal}}</text></view>
-    <text class="footer-note">报价及库存以业务员最终确认为准</text>
-    <button class="continue-button" bindtap="checkout">提交订单意向</button>
+
+  <view class="cart-footer" wx:if="{{items.length && !editing}}">
+    <view class="footer-row">
+      <view class="select-all" bindtap="toggleSelectAll">
+        <checkbox class="select-all-check" checked="{{allSelected}}" color="#2f6e49" />
+        <text class="select-all-label">全选</text>
+      </view>
+      <view class="total-block">
+        <view class="total-line"><text class="total-label">合计</text><text class="total-value">¥ {{selectedTotal}}</text></view>
+        <text class="footer-note">报价以业务员确认为准</text>
+      </view>
+      <button class="ui-btn ui-btn-primary footer-submit" hover-class="ui-btn-primary-hover" bindtap="checkout">提交订单意向</button>
+    </view>
   </view>
+
+  <view class="cart-footer" wx:if="{{items.length && editing}}">
+    <view class="footer-row">
+      <view class="select-all" bindtap="toggleEditSelectAll">
+        <checkbox class="select-all-check" checked="{{editAllSelected}}" color="#2f6e49" />
+        <text class="select-all-label">全选</text>
+      </view>
+      <text class="edit-count">已选 {{editSelectedCount}} 件</text>
+      <button class="ui-btn ui-btn-danger footer-submit" hover-class="ui-btn-danger-hover" loading="{{deleting}}" disabled="{{deleting}}" bindtap="deleteSelected">删除</button>
+    </view>
+  </view>
+
+  <view class="qty-mask" wx:if="{{quantityModalVisible}}" bindtap="closeQuantityModal" catchtouchmove="noop"></view>
+  <view class="qty-sheet" wx:if="{{quantityModalVisible}}" catchtap="noop">
+    <view class="qty-sheet-section-title">
+      <text>数量核对</text>
+      <text>提交前请确认购买数量</text>
+    </view>
+    <scroll-view class="qty-list" scroll-y style="max-height: 50vh;">
+      <view class="qty-list-row" wx:for="{{quantityItems}}" wx:key="_id">
+        <text class="qty-list-name">{{item.car_model}}</text>
+        <text class="qty-list-qty">× {{item.quantity}}</text>
+        <text class="qty-list-total">¥ {{item.line_total}}</text>
+      </view>
+    </scroll-view>
+    <view class="qty-summary">
+      <text>共 {{selectedCount}} 件</text>
+      <text class="qty-summary-total">合计 ¥ {{selectedTotal}}</text>
+    </view>
+    <view class="qty-sheet-actions">
+      <button class="ui-btn ui-btn-secondary ui-btn-md" hover-class="ui-btn-secondary-hover" bindtap="closeQuantityModal">返回修改</button>
+      <button class="ui-btn ui-btn-primary ui-btn-md" hover-class="ui-btn-primary-hover" bindtap="confirmCheckout">确认无误，提交</button>
+    </view>
+  </view>
+
   <client-tabbar id="client-tabbar" active="cart" />
 </view>
