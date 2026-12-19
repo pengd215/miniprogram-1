@@ -52,8 +52,8 @@
     <view class="qty-sheet-row">
       <text>购买数量</text>
       <view class="ui-stepper">
-        <button disabled="{{quantityDraft <= 1}}" data-step="-1" bindtap="changeQuantityDraft">−</button>
-        <text class="ui-stepper-value">{{quantityDraft}}</text>
+        <button disabled="{{quantityDraft === '' || quantityDraft <= 1}}" data-step="-1" bindtap="changeQuantityDraft">−</button>
+        <input class="ui-stepper-input" type="number" value="{{quantityDraft}}" maxlength="3" bindinput="onQuantityInput" bindblur="onQuantityBlur" />
         <button disabled="{{quantityDraft >= 99}}" data-step="1" bindtap="changeQuantityDraft">+</button>
       </view>
     </view>

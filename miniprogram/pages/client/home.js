@@ -1,6 +1,7 @@
 const clientCart = require('../../utils/clientCart')
 const clientCache = require('../../utils/clientCache')
 const clientImage = require('../../utils/clientImage')
+const { clampQuantity } = require('../../utils/quantity')
 
 const SHOWCASE_CACHE_KEY = 'showcase:v2'
 const SHOWCASE_CACHE_TTL = 10 * 60 * 1000
@@ -30,7 +31,7 @@ Page({
     offset: 0,
     quantityModalVisible: false,
     quantityProduct: null,
-    quantityDraft: 1,
+    quantityDraft: '1',
     addingToCart: false
   },
 
@@ -138,7 +139,7 @@ Page({
         price: product.price,
         coverImage: product.coverImage
       },
-      quantityDraft: 1
+      quantityDraft: '1'
     })
   },
 
@@ -149,15 +150,24 @@ Page({
 
   changeQuantityDraft(event) {
     const step = Number(event.currentTarget.dataset.step)
-    const next = Math.min(Math.max(this.data.quantityDraft + step, 1), 99)
-    this.setData({ quantityDraft: next })
+    const next = clampQuantity(this.data.quantityDraft) + step
+    this.setData({ quantityDraft: String(clampQuantity(next)) })
+  },
+
+  onQuantityInput(event) {
+    this.setData({ quantityDraft: event.detail.value })
+  },
+
+  onQuantityBlur(event) {
+    this.setData({ quantityDraft: String(clampQuantity(event.detail.value)) })
   },
 
   confirmAddToCart() {
     const product = this.data.quantityProduct
     if (!product || this.data.addingToCart) return
-    this.setData({ addingToCart: true })
-    clientCart.addProduct(product._id, this.data.quantityDraft).then(result => {
+    const quantity = clampQuantity(this.data.quantityDraft)
+    this.setData({ quantityDraft: String(quantity), addingToCart: true })
+    clientCart.addProduct(product._id, quantity).then(result => {
       const tabbar = this.selectComponent('#client-tabbar')
       if (tabbar) tabbar.setCartCount(result.count)
       this.setData({ quantityModalVisible: false })

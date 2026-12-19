@@ -91,7 +91,12 @@ page {
 
 .spec-row-top {
   flex-direction: column;
-  gap: 16rpx;
+  gap: 14rpx;
+}
+
+.spec-row-top .spec-label {
+  flex: 0 0 auto;
+  width: auto;
 }
 
 .spec-label {

@@ -12,6 +12,7 @@ const SHOWCASE_FIELDS = {
   model_year: true,
   direction: true,
   price: true,
+  kyb_no: true,
   oe_no: true,
   oe_list: true,
   images: true,
@@ -48,6 +49,7 @@ function normalizeProduct(product) {
     model_year: product.model_year || '',
     direction: product.direction || '',
     price: Number.isFinite(Number(product.price)) ? Number(product.price) : 0,
+    kyb_no: product.kyb_no || '',
     oeList,
     images
   }

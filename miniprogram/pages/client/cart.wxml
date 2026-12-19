@@ -30,19 +30,23 @@
       />
       <image class="item-image" src="{{item.displayProduct.thumbImage || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" binderror="onImageError" data-index="{{index}}" />
       <view class="item-info">
-        <text class="item-model">{{item.displayProduct.car_model || '车型信息待补充'}}</text>
-        <text class="item-meta">{{item.displayProduct.model_year || '年款不限'}}<text wx:if="{{item.displayProduct.direction}}"> · {{item.displayProduct.direction}}</text></text>
-        <text class="item-warning" wx:if="{{!item.available}}">商品已下架，无法选择</text>
-        <text class="item-warning" wx:elif="{{item.priceChanged}}">当前报价已变化，请核对新价格</text>
-        <view class="item-bottom">
-          <text class="item-price"><text class="item-currency">¥</text>{{item.displayProduct.price}}</text>
-          <view wx:if="{{!editing}}" class="ui-stepper ui-stepper-sm">
+        <view class="item-top">
+          <view class="item-title">
+            <text class="item-model">{{item.displayProduct.car_model || '车型信息待补充'}}</text>
+            <text class="item-meta">{{item.displayProduct.model_year || '年款不限'}}<text wx:if="{{item.displayProduct.direction}}"> · {{item.displayProduct.direction}}</text></text>
+          </view>
+          <view wx:if="{{!editing}}" class="ui-stepper ui-stepper-sm item-stepper">
             <button data-index="{{index}}" data-step="-1" catchtap="changeQuantity">−</button>
             <text class="ui-stepper-value">{{item.quantity}}</text>
             <button data-index="{{index}}" data-step="1" catchtap="changeQuantity">+</button>
           </view>
         </view>
-        <text class="remove-link" wx:if="{{!editing}}" bindtap="removeItem" data-id="{{item._id}}">移除</text>
+        <text class="item-warning" wx:if="{{!item.available}}">商品已下架，无法选择</text>
+        <text class="item-warning" wx:elif="{{item.priceChanged}}">当前报价已变化，请核对新价格</text>
+        <view class="item-bottom">
+          <text class="item-price"><text class="item-currency">¥</text>{{item.displayProduct.price}}</text>
+          <text class="remove-link" wx:if="{{!editing}}" bindtap="removeItem" data-id="{{item._id}}">移除</text>
+        </view>
       </view>
     </view>
   </view>

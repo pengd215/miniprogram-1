@@ -1,11 +1,12 @@
 const clientCart = require('../../utils/clientCart')
 const clientCache = require('../../utils/clientCache')
 const clientImage = require('../../utils/clientImage')
+const { clampQuantity } = require('../../utils/quantity')
 
 const DETAIL_CACHE_TTL = 10 * 60 * 1000
 
 function detailCacheKey(productId) {
-  return `product:v2:${productId}`
+  return `product:v3:${productId}`
 }
 
 function decorateProduct(product) {
@@ -25,7 +26,10 @@ Page({
     product: null,
     currentImage: 0,
     isLoading: true,
-    errorMessage: ''
+    errorMessage: '',
+    quantityModalVisible: false,
+    quantityDraft: '1',
+    addingToCart: false
   },
 
   onLoad(options) {
@@ -98,16 +102,47 @@ Page({
   },
 
   addToCart() {
-    if (!this.data.product || this.addingToCart) return
-    this.addingToCart = true
-    clientCart.addProduct(this.data.product._id).then(result => {
+    if (!this.data.product) return
+    this.setData({ quantityModalVisible: true, quantityDraft: '1' })
+  },
+
+  closeQuantityModal() {
+    if (this.data.addingToCart) return
+    this.setData({ quantityModalVisible: false })
+  },
+
+  changeQuantityDraft(event) {
+    const step = Number(event.currentTarget.dataset.step)
+    const next = clampQuantity(clampQuantity(this.data.quantityDraft) + step)
+    this.setData({ quantityDraft: String(next) })
+  },
+
+  onQuantityInput(event) {
+    this.setData({ quantityDraft: event.detail.value })
+  },
+
+  onQuantityBlur(event) {
+    this.setData({ quantityDraft: String(clampQuantity(event.detail.value)) })
+  },
+
+  confirmAddToCart() {
+    const product = this.data.product
+    if (!product || this.data.addingToCart) return
+    const quantity = clampQuantity(this.data.quantityDraft)
+    this.setData({ quantityDraft: String(quantity), addingToCart: true })
+    clientCart.addProduct(product._id, quantity).then(result => {
       const tabbar = this.selectComponent('#client-tabbar')
       if (tabbar) tabbar.setCartCount(result.count)
+      this.setData({ quantityModalVisible: false })
       wx.showToast({ title: '已加入购物车', icon: 'success' })
     }).catch(error => {
       wx.showToast({ title: error.message || '加购失败', icon: 'none' })
-    }).finally(() => { this.addingToCart = false })
+    }).finally(() => {
+      this.setData({ addingToCart: false })
+    })
   },
+
+  noop() {},
 
   goBack() {
     const pages = getCurrentPages()
