@@ -171,6 +171,20 @@ button::after{
   text-align: center;
 }
 
+.ui-stepper-input {
+  width: 72rpx;
+  height: 58rpx;
+  min-height: 58rpx;
+  margin: 0;
+  padding: 0;
+  color: #2f3d34;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 58rpx;
+  text-align: center;
+  background: transparent;
+}
+
 .ui-stepper-sm {
   height: 52rpx;
   border-radius: 9rpx;
@@ -185,6 +199,14 @@ button::after{
 .ui-stepper-sm .ui-stepper-value {
   min-width: 54rpx;
   font-size: 21rpx;
+}
+
+.ui-stepper-sm .ui-stepper-input {
+  width: 58rpx;
+  height: 50rpx;
+  min-height: 50rpx;
+  font-size: 21rpx;
+  line-height: 50rpx;
 }
 
 /* Bottom sheets / quantity confirmation dialogs */

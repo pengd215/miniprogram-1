@@ -1,6 +1,7 @@
 const clientCart = require('../../utils/clientCart')
 const clientCache = require('../../utils/clientCache')
 const clientImage = require('../../utils/clientImage')
+const { clampQuantity } = require('../../utils/quantity')
 
 const SEARCH_CACHE_KEY = 'searchResults:v2'
 const SEARCH_CACHE_TTL = 3 * 60 * 1000
@@ -118,8 +119,20 @@ Page({
     const step = Number(event.currentTarget.dataset.step)
     const item = this.data.results[index]
     if (!item) return
-    const next = Math.min(Math.max(Number(item.quantity || 1) + step, 1), 99)
+    const next = clampQuantity(clampQuantity(item.quantity) + step)
     this.setData({ [`results[${index}].quantity`]: next })
+  },
+
+  onQuantityInput(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    if (!this.data.results[index]) return
+    this.setData({ [`results[${index}].quantity`]: event.detail.value })
+  },
+
+  onQuantityBlur(event) {
+    const index = Number(event.currentTarget.dataset.index)
+    if (!this.data.results[index]) return
+    this.setData({ [`results[${index}].quantity`]: clampQuantity(event.detail.value) })
   },
 
   addToCart(event) {
@@ -127,7 +140,8 @@ Page({
     const item = this.data.results[index]
     if (!item || this.addingProductId) return
     this.addingProductId = item._id
-    clientCart.addProduct(item._id, item.quantity || 1).then(result => {
+    const quantity = clampQuantity(item.quantity)
+    clientCart.addProduct(item._id, quantity).then(result => {
       const tabbar = this.selectComponent('#client-tabbar')
       if (tabbar) tabbar.setCartCount(result.count)
       this.setData({ [`results[${index}].quantity`]: 1 })
@@ -136,6 +150,8 @@ Page({
       wx.showToast({ title: error.message || '加购失败', icon: 'none' })
     }).finally(() => { this.addingProductId = '' })
   },
+
+  noop() {},
 
   previewImage(event) {
     const index = Number(event.currentTarget.dataset.index)

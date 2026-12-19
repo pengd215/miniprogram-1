@@ -33,12 +33,16 @@
 
       <view class="spec-list">
         <view class="spec-row">
+          <text class="spec-label">适用方向</text>
+          <text class="spec-value">{{product.direction || '未标注'}}</text>
+        </view>
+        <view class="spec-row">
           <text class="spec-label">适用年款</text>
           <text class="spec-value">{{product.model_year || '不限'}}</text>
         </view>
-        <view class="spec-row">
-          <text class="spec-label">适用方向</text>
-          <text class="spec-value">{{product.direction || '未标注'}}</text>
+        <view class="spec-row" wx:if="{{product.kyb_no}}">
+          <text class="spec-label">KYB 编号</text>
+          <text class="spec-value">{{product.kyb_no}}</text>
         </view>
         <view class="spec-row spec-row-top">
           <text class="spec-label">OE 编号</text>
@@ -56,5 +60,29 @@
       <button class="ui-btn ui-btn-secondary ui-btn-lg back-button" hover-class="ui-btn-secondary-hover" bindtap="goBack">返回商品</button>
     </view>
   </block>
+
+  <view class="qty-mask" wx:if="{{quantityModalVisible && product}}" bindtap="closeQuantityModal" catchtouchmove="noop"></view>
+  <view class="qty-sheet" wx:if="{{quantityModalVisible && product}}" catchtap="noop">
+    <view class="qty-sheet-head">
+      <image class="qty-sheet-image" src="{{product.images[0] || '/images/default-product.png'}}" mode="aspectFill" webp="{{true}}" />
+      <view class="qty-sheet-copy">
+        <text class="qty-sheet-title">{{product.car_model || '车型信息待补充'}}</text>
+        <view class="qty-sheet-price"><text class="qty-sheet-currency">¥</text>{{product.price}}<text class="qty-sheet-ref">参考价</text></view>
+      </view>
+    </view>
+    <view class="qty-sheet-row">
+      <text>购买数量</text>
+      <view class="ui-stepper">
+        <button disabled="{{quantityDraft === '' || quantityDraft <= 1}}" data-step="-1" bindtap="changeQuantityDraft">−</button>
+        <input class="ui-stepper-input" type="number" value="{{quantityDraft}}" maxlength="3" bindinput="onQuantityInput" bindblur="onQuantityBlur" />
+        <button disabled="{{quantityDraft >= 99}}" data-step="1" bindtap="changeQuantityDraft">+</button>
+      </view>
+    </view>
+    <view class="qty-sheet-actions">
+      <button class="ui-btn ui-btn-secondary ui-btn-md" hover-class="ui-btn-secondary-hover" bindtap="closeQuantityModal">取消</button>
+      <button class="ui-btn ui-btn-primary ui-btn-md" hover-class="ui-btn-primary-hover" loading="{{addingToCart}}" disabled="{{addingToCart}}" bindtap="confirmAddToCart">加入购物车</button>
+    </view>
+  </view>
+
   <client-tabbar id="client-tabbar" active="home" />
 </view>
